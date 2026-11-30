@@ -8,6 +8,11 @@ with 'Dist::Zilla::Role::FileMunger',
        default_finders => [ ':InstallModules', ':PerlExecFiles' ],
      };
 
+# Pod is not code, so weaving it cannot change the prerequisites, and dzil
+# listdeps need not weave.  A Dist::Zilla older than this role still builds.
+with 'Dist::Zilla::Role::PrereqNeutralMunger'
+  if eval { require Dist::Zilla::Role::PrereqNeutralMunger; 1 };
+
 # BEGIN BOILERPLATE
 use v5.20.0;
 use warnings;
@@ -22,6 +27,13 @@ use namespace::autoclean;
 
 [PodWeaver] is the bridge between L<Dist::Zilla> and L<Pod::Weaver>.  It rips
 apart your kinda-Pod and reconstructs it as boring old real Pod.
+
+With a Dist::Zilla that has the role
+L<PrereqNeutralMunger|Dist::Zilla::Role::PrereqNeutralMunger>, [PodWeaver]
+takes it, because Pod cannot change the prerequisites.  So C<dzil listdeps>
+does not weave, and a Pod::Weaver plugin that must load the modules of the
+distribution does not stop C<dzil listdeps --missing> on a host where their
+prerequisites are not installed yet.
 
 =head1 CONFIGURATION
 
